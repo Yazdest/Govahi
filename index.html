@@ -1811,6 +1811,7 @@ html.cert-view { min-height: 100%; background: #f4f6fa; }
 <p id="verifyDesc"></p>
 <dl class="verify-details" id="verifyDetails">
 <div><dt>نام و نام خانوادگی</dt><dd id="vName"></dd></div>
+<div><dt>نوع گواهی</dt><dd id="vType"></dd></div>
 <div><dt>عنوان دوره / رویداد</dt><dd id="vCourse"></dd></div>
 <div><dt>تاریخ</dt><dd id="vDate"></dd></div>
 <div><dt>مدت (ساعت)</dt><dd id="vHours"></dd></div>
@@ -1850,9 +1851,9 @@ html.cert-view { min-height: 100%; background: #f4f6fa; }
 <div class="c-flow">
 <p class="c-lead">بدین‌وسیله گواهی می‌شود همکار گرامی</p>
 <div class="c-name" id="dispName">---</div>
-<p class="c-line c-info">با شماره پرسنلی <strong id="dispPersonnel">---</strong> در تاریخ <strong id="dispDate">---</strong> به مدت <strong id="dispHours">---</strong> ساعت در رویداد با عنوان</p>
+<p class="c-line c-info">با شماره پرسنلی <strong id="dispPersonnel">---</strong> در تاریخ <strong id="dispDate">---</strong><span id="dispHoursWrap"> به مدت <strong id="dispHours">---</strong> ساعت</span> <span id="dispPre">در رویداد با عنوان</span></p>
 <div class="c-course" id="dispCourseTitle">---</div>
-<p class="c-line c-end">حضور یافته است.</p>
+<p class="c-line c-end" id="dispEnd">حضور یافته است.</p>
 </div>
 </div>
 <div class="c-foot"></div>
@@ -1932,8 +1933,33 @@ getField(payload, ['name', 'fullName', 'نام', 'نام و نام خانواد�
 )) return [payload];
 return [];
 }
+/* ===== انواع گواهی (ستون H شیت: «نوع گواهی») =====
+   برای افزودن نوع جدید، یک سطر مثل بقیه اضافه کنید:
+   key: کلمه‌ای که در شیت نوشته می‌شود | title: عنوان بالای گواهی
+   pre: عبارت قبل از عنوان دوره/فعالیت | end: جمله‌ی پایانی                  */
+const CERT_TYPES = [
+{ key: 'حضور',       title: 'گواهی حضور',      pre: 'در رویداد با عنوان',              end: 'حضور یافته است.' },
+{ key: 'مشارکت',     title: 'گواهی مشارکت',    pre: 'در فعالیت با عنوان',              end: 'مشارکت فعال داشته است.' },
+{ key: 'همکاری',     title: 'گواهی همکاری',    pre: 'در اجرای برنامه‌ی',               end: 'همکاری صمیمانه داشته است.' },
+{ key: 'پایان دوره', title: 'گواهی پایان دوره', pre: 'دوره‌ی آموزشی با عنوان',          end: 'را با موفقیت به پایان رسانده است.' },
+{ key: 'تدریس',      title: 'گواهی تدریس',     pre: 'در دوره‌ی آموزشی با عنوان',       end: 'به عنوان مدرس، تدریس نموده است.' }
+];
+function certTypeOf(typeText) {
+const t = String(typeText || '').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
+if (t) {
+for (const ct of CERT_TYPES) {
+if (t.indexOf(ct.key) !== -1) return ct;
+}
+}
+return CERT_TYPES[0];
+}
 function mapApiRecord(d, index, fallbackNationalCode) {
+const certType = getField(d, ['type', 'certType', 'certificateType', 'نوع گواهی', 'نوع گواهینامه', 'نوع']);
+const tpl = certTypeOf(certType);
 return {
+certType: certType,
+certPre: tpl.pre,
+certEnd: tpl.end,
 id: String(index + 1),
 nationalCode: getField(d, [
 'nationalCode', 'national_code', 'national code', 'کد ملی', 'کدملی', 'کدملی شرکت‌کننده'
@@ -1948,7 +1974,7 @@ personnelCode: getField(d, [
 ]),
 certHeaderTitle: getField(d, [
 'title', 'certHeaderTitle', 'certificateTitle', 'عنوان گواهی', 'عنوان گواهینامه'
-]) || 'گواهی حضور',
+]) || tpl.title,
 courseTitle: getField(d, [
 'course', 'courseTitle', 'course_title', 'عنوان دوره', 'نام دوره', 'عنوان کارگاه', 'رویداد'
 ]),
@@ -2184,6 +2210,7 @@ icon.innerHTML = ICON_OK;
 title.textContent = 'این گواهی معتبر است';
 desc.textContent = 'مشخصات زیر در سوابق اداره آموزش و پرورش استثنایی استان یزد ثبت شده است.';
 document.getElementById('vName').textContent = data.name || '—';
+document.getElementById('vType').textContent = certTypeOf(data.type).title;
 document.getElementById('vCourse').textContent = data.course || '—';
 document.getElementById('vDate').textContent = data.date || '—';
 document.getElementById('vHours').textContent = data.hour || '—';
@@ -2747,7 +2774,11 @@ document.getElementById('dispName').innerText = rec.fullName || 'نام ثبت �
 document.getElementById('dispPersonnel').innerText = rec.personnelCode || 'ثبت نشده';
 document.getElementById('dispCourseTitle').innerText = rec.courseTitle || 'عنوان دوره ثبت نشده';
 document.getElementById('dispDate').innerText = rec.courseDate || 'ثبت نشده';
-document.getElementById('dispHours').innerText = rec.courseHours || 'ثبت نشده';
+document.getElementById('dispHours').innerText = rec.courseHours || '';
+document.getElementById('dispHoursWrap').style.display = rec.courseHours ? '' : 'none';
+const tplR = certTypeOf(rec.certType);
+document.getElementById('dispPre').innerText = rec.certPre || tplR.pre;
+document.getElementById('dispEnd').innerText = rec.certEnd || tplR.end;
 document.getElementById('dispDocDate').innerText = rec.courseDate;
 document.getElementById('dispDocNumber').innerText = rec.docNumber;
 const qrElem = document.getElementById('qrcode');
