@@ -1851,7 +1851,7 @@ html.cert-view { min-height: 100%; background: #f4f6fa; }
 <div class="c-flow">
 <p class="c-lead">بدین‌وسیله گواهی می‌شود همکار گرامی</p>
 <div class="c-name" id="dispName">---</div>
-<p class="c-line c-info">با شماره پرسنلی <strong id="dispPersonnel">---</strong> در تاریخ <strong id="dispDate">---</strong><span id="dispHoursWrap"> به مدت <strong id="dispHours">---</strong> ساعت</span> <span id="dispPre">در رویداد با عنوان</span></p>
+<p class="c-line c-info">با شماره پرسنلی <strong id="dispPersonnel">---</strong><span id="dispDateWrap"> در تاریخ <strong id="dispDate">---</strong></span><span id="dispHoursWrap"> به مدت <strong id="dispHours">---</strong> ساعت</span> <span id="dispPre">در رویداد با عنوان</span></p>
 <div class="c-course" id="dispCourseTitle">---</div>
 <p class="c-line c-end" id="dispEnd">حضور یافته است.</p>
 </div>
@@ -1933,8 +1933,9 @@ getField(payload, ['name', 'fullName', 'نام', 'نام و نام خانواد�
 )) return [payload];
 return [];
 }
-/* ===== انواع گواهی (ستون H شیت: «نوع گواهی») =====
-   برای افزودن نوع جدید، یک سطر مثل بقیه اضافه کنید:
+/* ===== انواع گواهی =====
+   متن اصلی هر نوع از شیت «انواع گواهی» (از طریق اسکریپت) می‌آید؛
+   این فهرست فقط پشتیبان است، برای وقتی که اسکریپت متن را نفرستد:
    key: کلمه‌ای که در شیت نوشته می‌شود | title: عنوان بالای گواهی
    pre: عبارت قبل از عنوان دوره/فعالیت | end: جمله‌ی پایانی                  */
 const CERT_TYPES = [
@@ -1942,7 +1943,15 @@ const CERT_TYPES = [
 { key: 'مشارکت',     title: 'گواهی مشارکت',    pre: 'در فعالیت با عنوان',              end: 'مشارکت فعال داشته است.' },
 { key: 'همکاری',     title: 'گواهی همکاری',    pre: 'در اجرای برنامه‌ی',               end: 'همکاری صمیمانه داشته است.' },
 { key: 'پایان دوره', title: 'گواهی پایان دوره', pre: 'دوره‌ی آموزشی با عنوان',          end: 'را با موفقیت به پایان رسانده است.' },
-{ key: 'تدریس',      title: 'گواهی تدریس',     pre: 'در دوره‌ی آموزشی با عنوان',       end: 'به عنوان مدرس، تدریس نموده است.' }
+{ key: 'تدریس',      title: 'گواهی تدریس',     pre: 'در دوره‌ی آموزشی با عنوان',       end: 'به عنوان مدرس، تدریس نموده است.' },
+{ key: 'تولید محتوا', title: 'گواهی تولید محتوا', pre: 'نسبت به تولید محتوای آموزشی با عنوان', end: 'اقدام نموده است.', showDate: false, showHours: false },
+{ key: 'سخنرانی',    title: 'گواهی ارائه',      pre: 'در نشست / همایش با عنوان',        end: 'به عنوان سخنران، ارائه داشته است.' },
+{ key: 'داوری',      title: 'گواهی داوری',      pre: 'در مسابقه / جشنواره‌ی',           end: 'به عنوان داور، همکاری داشته است.' },
+{ key: 'اجرای برنامه', title: 'گواهی اجرای برنامه', pre: 'در برگزاری و اجرای برنامه‌ی',  end: 'نقش مؤثری داشته است.' },
+{ key: 'عضویت در کمیته', title: 'گواهی عضویت', pre: 'در کمیته / ستاد',                 end: 'عضویت و همکاری فعال داشته است.' },
+{ key: 'پژوهش',      title: 'گواهی پژوهش',      pre: 'در طرح پژوهشی با عنوان',          end: 'همکاری پژوهشی داشته است.' },
+{ key: 'کسب رتبه',   title: 'گواهی کسب رتبه',    pre: 'در مسابقه / جشنواره‌ی',           end: 'حائز رتبه‌ی برتر گردیده است.' },
+{ key: 'فعالیت داوطلبانه', title: 'گواهی فعالیت داوطلبانه', pre: 'در فعالیت داوطلبانه‌ی', end: 'به صورت داوطلبانه مشارکت نموده است.' }
 ];
 function certTypeOf(typeText) {
 const t = String(typeText || '').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
@@ -1958,8 +1967,10 @@ const certType = getField(d, ['type', 'certType', 'certificateType', 'نوع گ�
 const tpl = certTypeOf(certType);
 return {
 certType: certType,
-certPre: tpl.pre,
-certEnd: tpl.end,
+certPre: getField(d, ['pre', 'certPre', 'عبارت قبل از عنوان دوره']) || tpl.pre,
+certEnd: getField(d, ['end', 'certEnd', 'جمله پایانی', 'جمله‌ی پایانی']) || tpl.end,
+showDate: (d && typeof d.showDate === 'boolean') ? d.showDate : tpl.showDate !== false,
+showHours: (d && typeof d.showHours === 'boolean') ? d.showHours : tpl.showHours !== false,
 id: String(index + 1),
 nationalCode: getField(d, [
 'nationalCode', 'national_code', 'national code', 'کد ملی', 'کدملی', 'کدملی شرکت‌کننده'
@@ -2210,7 +2221,7 @@ icon.innerHTML = ICON_OK;
 title.textContent = 'این گواهی معتبر است';
 desc.textContent = 'مشخصات زیر در سوابق اداره آموزش و پرورش استثنایی استان یزد ثبت شده است.';
 document.getElementById('vName').textContent = data.name || '—';
-document.getElementById('vType').textContent = certTypeOf(data.type).title;
+document.getElementById('vType').textContent = data.title || certTypeOf(data.type).title;
 document.getElementById('vCourse').textContent = data.course || '—';
 document.getElementById('vDate').textContent = data.date || '—';
 document.getElementById('vHours').textContent = data.hour || '—';
@@ -2775,7 +2786,8 @@ document.getElementById('dispPersonnel').innerText = rec.personnelCode || 'ثب�
 document.getElementById('dispCourseTitle').innerText = rec.courseTitle || 'عنوان دوره ثبت نشده';
 document.getElementById('dispDate').innerText = rec.courseDate || 'ثبت نشده';
 document.getElementById('dispHours').innerText = rec.courseHours || '';
-document.getElementById('dispHoursWrap').style.display = rec.courseHours ? '' : 'none';
+document.getElementById('dispHoursWrap').style.display = (rec.courseHours && rec.showHours !== false) ? '' : 'none';
+document.getElementById('dispDateWrap').style.display = (rec.courseDate && rec.showDate !== false) ? '' : 'none';
 const tplR = certTypeOf(rec.certType);
 document.getElementById('dispPre').innerText = rec.certPre || tplR.pre;
 document.getElementById('dispEnd').innerText = rec.certEnd || tplR.end;
