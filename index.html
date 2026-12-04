@@ -2645,47 +2645,18 @@ byYear[y].hours += certHours(rec);
 hours += certHours(rec);
 });
 groups.sort(function (a, b) { return (a.year === '' ? 1 : 0) - (b.year === '' ? 1 : 0); });
-const single = groups.length === 1;
-const collapseOthers = !single && sorted.length > 6;
-let n = 0;
-groups.forEach(function (g, gi) {
+// بدون سرتیتر سالانه: همه گواهی‌ها در یک فهرست؛ فیلتر سال از طریق دکمه‌های بالای فهرست
 const grid = mk('div', 'cert-grid');
+let n = 0;
+groups.forEach(function (g) {
 g.items.forEach(function (rec) {
 const card = buildCertCard(rec, n, n === 0 && sorted.length > 1);
 card.dataset.year = g.year;
 grid.appendChild(card);
 n++;
 });
-if (single) { root.appendChild(grid); return; }
-const sec = mk('section', 'cg');
-sec.dataset.year = g.year;
-const collapsed = collapseOthers && gi > 0;
-sec.dataset.defCollapsed = collapsed ? '1' : '';
-if (collapsed) sec.classList.add('collapsed');
-const head = mk('button', 'cg-head');
-head.type = 'button';
-head.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-head.appendChild(mk('span', 'cg-year', g.year ? 'سال ' + toFaNum(g.year) : 'بدون تاریخ'));
-const hrs = Math.round(g.hours * 10) / 10;
-head.appendChild(mk('span', 'cg-meta', toFaNum(g.items.length) + ' گواهی' + (hrs ? ' · ' + toFaNum(hrs) + ' ساعت' : '')));
-const chev = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-chev.setAttribute('viewBox', '0 0 24 24'); chev.setAttribute('class', 'cg-chev');
-chev.setAttribute('fill', 'none'); chev.setAttribute('stroke', 'currentColor');
-chev.setAttribute('stroke-width', '2.4'); chev.setAttribute('stroke-linecap', 'round'); chev.setAttribute('stroke-linejoin', 'round');
-const pth = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-pth.setAttribute('d', 'M6 9l6 6 6-6');
-chev.appendChild(pth); head.appendChild(chev);
-head.onclick = function () {
-const c = sec.classList.toggle('collapsed');
-head.setAttribute('aria-expanded', c ? 'false' : 'true');
-updateToggleAllLabel();
-};
-sec.appendChild(head);
-const body = mk('div', 'cg-body');
-body.appendChild(grid);
-sec.appendChild(body);
-root.appendChild(sec);
 });
+root.appendChild(grid);
 const toolbar = document.getElementById('galToolbar');
 const showSearch = sorted.length > 3;
 const showYears = groups.length > 1;
@@ -2700,14 +2671,13 @@ const addChip = function (label, val, cnt) {
 const b = mk('button', 'year-chip' + (val === '' ? ' on' : ''));
 b.type = 'button'; b.dataset.year = val;
 b.appendChild(document.createTextNode(label));
-if (cnt !== undefined) b.appendChild(mk('small', '', toFaNum(cnt)));
 b.onclick = function () { setGalleryYear(val); };
 chips.appendChild(b);
 };
 addChip('همه', '');
 groups.forEach(function (g) { addChip(g.year ? toFaNum(g.year) : 'بدون تاریخ', g.year === '' ? '__none' : g.year, g.items.length); });
 }
-document.getElementById('galToggleAll').style.display = showYears ? '' : 'none';
+document.getElementById('galToggleAll').style.display = 'none';
 updateToggleAllLabel();
 document.getElementById('galCount').textContent = '';
 document.getElementById('galEmpty').style.display = 'none';
