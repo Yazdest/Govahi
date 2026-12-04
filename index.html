@@ -996,15 +996,13 @@ animation: riseIn .7s var(--ease) both;
 .nast-word svg { position: absolute; top: 50%; margin-top: -0.9277em; height: 1.8555em; overflow: visible; fill: currentColor; pointer-events: none; }
 #certificate .c-bism { position: relative; height: 1.4em; font-size: 40px; }
 #certificate .c-bism img { position: absolute; left: 50%; top: 50%; margin-left: -0.8154em; margin-top: -0.9277em; width: 1.6309em; height: 1.8555em; max-width: none; }
-@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-@keyframes spinAng { to { --ang: 360deg; } }
 .search-box {
 padding: 26px 24px 22px !important;
 border: 2.5px solid transparent !important;
 background: linear-gradient(#fff, #fff) padding-box,
-conic-gradient(from var(--ang), #174ea6, #8cc0f5, #d9b45a, #2878c8, #174ea6) border-box !important;
+conic-gradient(from 0deg, #174ea6, #8cc0f5, #d9b45a, #2878c8, #174ea6) border-box !important;
 box-shadow: 0 18px 44px rgba(23,78,166,.20) !important;
-animation: riseIn .7s var(--ease) .18s both, spinAng 8s linear infinite !important;
+animation: riseIn .7s var(--ease) .18s both !important;
 }
 .search-box h2 { font-size: 26px !important; margin-bottom: 8px !important; }
 .search-box > #nationalCodeStep > p { font-size: 17px !important; margin-bottom: 12px !important; }
