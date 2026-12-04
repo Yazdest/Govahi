@@ -405,6 +405,24 @@ async function run(fn, btn){
 let tt;
 function toast(msg, kind){ const t=$('toast'); t.textContent=msg; t.className='toast '+(kind||''); t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, 4500); }
 
+/* ---------- کپی: ارقام فارسی/عربی به انگلیسی تبدیل می‌شوند تا در اکسل و جاهای دیگر قابل استفاده باشند ---------- */
+document.addEventListener('copy', e => {
+  const el = document.activeElement; let text = '';
+  if (el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && /^(text|search|tel|url|email|number|)$/i.test(el.type)))) {
+    try { text = el.value.substring(el.selectionStart, el.selectionEnd); } catch (_) { text = ''; }
+  } else text = String(window.getSelection() || '');
+  if (!text || !/[۰-۹٠-٩]/.test(text) || !e.clipboardData) return;
+  const en = toEn(text);
+  e.clipboardData.setData('text/plain', en);
+  /* عددی که با صفر شروع می‌شود (مثل کد ملی) به‌صورت «متن» به اکسل برود تا صفرش حذف نشود */
+  const grid = en.replace(/\r?\n$/, '').split(/\r?\n/).map(l => l.split('\t'));
+  if (grid.some(r => r.some(c => /^\s*0\d+\s*$/.test(c)))) {
+    const h = v => v.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    e.clipboardData.setData('text/html', '<meta charset="utf-8"><table>' + grid.map(r => '<tr>' + r.map(c => '<td style="mso-number-format:\'\\@\'">' + h(c.trim()) + '</td>').join('') + '</tr>').join('') + '</table>');
+  }
+  e.preventDefault();
+});
+
 /* ---------- ورود / خروج ---------- */
 $('loginLogo').src = $('hlogo').src;
 function showLogin(msg){ document.body.classList.add('is-login'); $('hdr').hidden=true; $('ftr').hidden=true; token=''; sessionStorage.removeItem('adm_token'); $('app').hidden=true; $('login').hidden=false; $('loginErr').textContent=msg||''; $('busy').hidden=true; setTimeout(()=>$('pw').focus(),50); }
@@ -592,16 +610,22 @@ function mapHeader(row){
   return hits >= 2 ? map : null;
 }
 /* rows: آرایه‌ای از آرایه‌ها (سطرهای اکسل یا Paste)؛ startRow = شماره‌ی (صفرمبنای) اولین سطر در فایل */
-function rowsToPreview(rows, startRow){
+function rowsToPreview(rows, startRow, rawRows){
   startRow = startRow || 0;
   const sh = { course:$('bCourse').value, date:$('bDate').value, hour:$('bHour').value, letter:$('bLetter').value, type:$('bType').value };
-  let items = rows.map((r, i) => ({ r, line: startRow + i + 1 })).filter(x => x.r.some(c => String(c == null ? '' : c).trim() !== ''));
+  let items = rows.map((r, i) => ({ r, raw: rawRows ? (rawRows[i] || []) : null, line: startRow + i + 1 })).filter(x => x.r.some(c => String(c == null ? '' : c).trim() !== ''));
   let map = null, note = '';
-  if (items.length) { map = mapHeader(items[0].r); if (map) { items = items.slice(1); note = 'ستون‌ها بر اساس عنوان سطر اول شناسایی شدند.'; } else note = 'عنوان ستون‌ها پیدا نشد؛ ترتیب پیش‌فرض (نام، کد ملی، شماره پرسنلی، دوره، تاریخ، ساعت، شماره نامه، نوع) فرض شد.'; }
+  /* سطر عنوان ستون‌ها می‌تواند پس از سطرهای عنوان/راهنما بیاید (مثل فایل نمونه)؛ بهترین سطر از ۶ سطر اول انتخاب می‌شود */
+  let hdrAt = -1;
+  if (items.length) { let best = 0; items.slice(0, 6).forEach((x, i) => { const m = mapHeader(x.r), k = m ? Object.keys(m).length : 0; if (k > best) { best = k; map = m; hdrAt = i; } }); }
+  if (items.length) { if (map) { items = items.slice(hdrAt + 1); note = 'ستون‌ها بر اساس سطر عنوان فایل شناسایی شدند.'; } else note = 'عنوان ستون‌ها پیدا نشد؛ ترتیب پیش‌فرض (نام، کد ملی، شماره پرسنلی، دوره، تاریخ، ساعت، شماره نامه، نوع) فرض شد.'; }
   if (map && (!('name' in map) || !('nationalCode' in map))) return { error: 'ستون «نام» یا «کد ملی» در عنوان‌های فایل پیدا نشد.' };
   const seen = new Set(S.records.map(idKey)), problems = [];
-  const out = items.map(({ r: c, line }) => {
-    const get = f => { const i = map ? map[f] : FIELDS.indexOf(f); return i === undefined || i < 0 ? '' : String(c[i] == null ? '' : c[i]).trim(); };
+  const out = items.map(({ r: c, raw, line }) => {
+    const get = f => { const i = map ? map[f] : FIELDS.indexOf(f); if (i === undefined || i < 0) return '';
+      /* اگر کد در اکسل به‌صورت «عدد» ذخیره شده باشد، صفرهای اولش حذف شده‌اند؛ برمی‌گردانیم */
+      if (raw && typeof raw[i] === 'number' && Number.isInteger(raw[i]) && CODE_LEN[f]) { const d = String(raw[i]); return d.length < CODE_LEN[f] ? d.padStart(CODE_LEN[f], '0') : d; }
+      return String(c[i] == null ? '' : c[i]).trim(); };
     const r = { name:get('name'), nationalCode:get('nationalCode'), personnel:get('personnel'), course:get('course') || sh.course,
                 date:get('date') || sh.date, hour:get('hour') || sh.hour, letter:get('letter') || sh.letter, type:get('type') || sh.type };
     const nc = ncDigits(r.nationalCode);
@@ -653,14 +677,14 @@ async function readFile(f){
     await loadXLSX();
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type:'array', cellDates:false });
-    let rows = [], startRow = 0;
+    let rows = [], rawRows = null, startRow = 0;
     for (const name of wb.SheetNames) {
       const ws = wb.Sheets[name];
       const r = XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'', blankrows:true });
-      if (r.some(x => x.some(c => String(c).trim() !== ''))) { rows = r; startRow = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0; break; }
+      if (r.some(x => x.some(c => String(c).trim() !== ''))) { rows = r; rawRows = XLSX.utils.sheet_to_json(ws, { header:1, raw:true, defval:'', blankrows:true }); startRow = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0; break; }
     }
     $('bText').value = '';
-    showPreview(rowsToPreview(rows, startRow));
+    showPreview(rowsToPreview(rows, startRow, rawRows));
   });
 }
 $('drop').onclick = () => $('file').click();
@@ -671,17 +695,107 @@ $('drop').addEventListener('drop', e => readFile(e.dataTransfer.files[0]));
 $('bPreview').onclick = () => showPreview(rowsToPreview($('bText').value.split(/\r?\n/).map(l => l.split('\t'))));
 $('tplLink').onclick = async e => {
   e.preventDefault();
-  await run(async () => {
-    await loadXLSX();
-    const ws = XLSX.utils.aoa_to_sheet([
-      ['نام و نام خانوادگی','کد ملی','شماره پرسنلی','عنوان دوره / فعالیت','تاریخ','ساعت','شماره نامه','نوع گواهی'],
-      ['علی رضایی','0012345678','12345','دوره‌ی آموزشی نمونه','1405/09/14','4','55/1234','حضور']
-    ]);
-    ws['!cols'] = [{wch:24},{wch:14},{wch:14},{wch:36},{wch:12},{wch:8},{wch:14},{wch:14}];
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'گواهی ها');
-    XLSX.writeFile(wb, 'certificates-template.xlsx');
-  });
+  await run(async () => { downloadTemplate(); });
 };
+/* ---------- فایل نمونه‌ی اکسل: راست‌چین، قالب‌بندی‌شده، با فهرست کشویی نوع گواهی ---------- */
+function downloadTemplate(){
+  const X = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const COLS = [['نام و نام خانوادگی',26,'r'],['کد ملی',15,'c'],['شماره پرسنلی',15,'c'],['عنوان دوره / فعالیت',42,'r'],['تاریخ',13,'c'],['ساعت',9,'c'],['شماره نامه',15,'c'],['نوع گواهی',20,'c']];
+  const L = 'ABCDEFGH', ROWS = 300, FIRST = 4, types = S.types.map(t => t.key).filter(Boolean);
+  const cell = (ref, s, v) => v === undefined ? `<c r="${ref}" s="${s}"/>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  let rows = `<row r="1" ht="40" customHeight="1">${cell('A1',1,'فرم ثبت گروهی گواهی‌ها — اداره آموزش و پرورش استثنایی استان یزد')}${L.slice(1).split('').map(c => cell(c+'1',1)).join('')}</row>`;
+  rows += `<row r="2" ht="34" customHeight="1">${cell('A2',2,'راهنما: هر ردیف یک گواهی است • کد ملی ۱۰ رقمی و کد پرسنلی ۸ رقمی • تاریخ به شکل ۱۴۰۵/۰۹/۱۴ • نوع گواهی را از فهرست کشویی انتخاب کنید • سطر عنوان (ردیف ۳) را تغییر ندهید')}${L.slice(1).split('').map(c => cell(c+'2',2)).join('')}</row>`;
+  rows += `<row r="3" ht="32" customHeight="1">${COLS.map((c,i) => cell(L[i]+'3',3,c[0])).join('')}</row>`;
+  for (let r = FIRST; r < FIRST + ROWS; r++) {
+    const band = (r - FIRST) % 2 ? 1 : 0;
+    rows += `<row r="${r}" ht="24" customHeight="1">${COLS.map((c,i) => cell(L[i]+r, (c[2]==='r' ? 6 : 4) + band)).join('')}</row>`;
+  }
+  const last = FIRST + ROWS - 1;
+  const dv = types.length ? `<dataValidations count="1"><dataValidation type="list" allowBlank="1" showInputMessage="1" showErrorMessage="1" errorStyle="stop" errorTitle="نوع گواهی نامعتبر" error="لطفاً نوع گواهی را از فهرست کشویی انتخاب کنید." promptTitle="نوع گواهی" prompt="از فهرست انتخاب کنید" sqref="H${FIRST}:H${last}"><formula1>TypeList</formula1></dataValidation></dataValidations>` : '';
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><tabColor rgb="FF0F2F66"/><pageSetUpPr fitToPage="1"/></sheetPr>
+<dimension ref="A1:H${last}"/>
+<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0" zoomScale="110" zoomScaleNormal="110"><pane ySplit="3" topLeftCell="A${FIRST}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${FIRST}" sqref="A${FIRST}"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="24"/>
+<cols>${COLS.map((c,i) => `<col min="${i+1}" max="${i+1}" width="${c[1]}" style="${c[2]==='r'?6:4}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${rows}</sheetData>
+<mergeCells count="2"><mergeCell ref="A1:H1"/><mergeCell ref="A2:H2"/></mergeCells>
+${dv}
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+  const sheet2 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"/></sheetViews><sheetData>${types.map((t,i) => `<row r="${i+1}">${cell('A'+(i+1),0,t)}</row>`).join('')}</sheetData></worksheet>`;
+  const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<bookViews><workbookView activeTab="0"/></bookViews>
+<sheets><sheet name="گواهی ها" sheetId="1" r:id="rId1"/><sheet name="انواع" sheetId="2" state="hidden" r:id="rId2"/></sheets>
+${types.length ? `<definedNames><definedName name="TypeList">'انواع'!$A$1:$A$${types.length}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">'گواهی ها'!$3:$3</definedName></definedNames>` : ''}
+</workbook>`;
+  const F = (name, sz, color, b) => `<font>${b?'<b/>':''}<sz val="${sz}"/><color rgb="FF${color}"/><name val="${name}"/><family val="2"/><charset val="178"/></font>`;
+  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const bd = (c, bottom) => `<border><left style="thin"><color rgb="FF${c}"/></left><right style="thin"><color rgb="FF${c}"/></right><top style="thin"><color rgb="FF${c}"/></top><bottom style="${bottom ? 'medium' : 'thin'}"><color rgb="FF${bottom || c}"/></bottom><diagonal/></border>`;
+  const al = (h, wrap) => `<alignment horizontal="${h}" vertical="center" readingOrder="2"${wrap ? ' wrapText="1"' : ''}${h === 'right' ? ' indent="1"' : ''}/>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5">${F('B Nazanin',12,'1F2A3D')}${F('B Titr',15,'FFFFFF',1)}${F('B Nazanin',11,'7A5410',1)}${F('B Titr',12,'FFFFFF',1)}${F('B Nazanin',13,'1F2A3D')}</fonts>
+<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('0F2F66')}${fill('FDF6E7')}${fill('1D4F9C')}${fill('F3F7FD')}</fills>
+<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border>${bd('D5E1F2')}${bd('2A5DAE','C9972F')}${bd('F0DCAE')}</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="8">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">${al('center')}</xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center',1)}</xf>
+<xf numFmtId="0" fontId="3" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center',1)}</xf>
+<xf numFmtId="49" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${al('center')}</xf>
+<xf numFmtId="49" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center')}</xf>
+<xf numFmtId="49" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${al('right')}</xf>
+<xf numFmtId="49" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('right')}</xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+  const files = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': workbook,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': styles,
+    'xl/worksheets/sheet1.xml': sheet1,
+    'xl/worksheets/sheet2.xml': sheet2
+  };
+  const blob = new Blob([zipStore(files)], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'فرم-ثبت-گروهی-گواهی.xlsx';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+/* سازنده‌ی ساده‌ی فایل zip (بدون فشرده‌سازی) برای ساخت xlsx */
+function zipStore(files){
+  const enc = new TextEncoder(), T = zipStore.t || (zipStore.t = Array.from({length:256}, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; }));
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const parts = [], central = []; let off = 0;
+  const hdr = (size) => { const b = new Uint8Array(size); return [b, new DataView(b.buffer)]; };
+  for (const [name, text] of Object.entries(files)) {
+    const nm = enc.encode(name), data = enc.encode(text), c = crc(data);
+    const [lh, lv] = hdr(30);
+    lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true); lv.setUint16(8,0,true);
+    lv.setUint16(10,0,true); lv.setUint16(12,0x21,true); lv.setUint32(14,c,true); lv.setUint32(18,data.length,true); lv.setUint32(22,data.length,true);
+    lv.setUint16(26,nm.length,true); lv.setUint16(28,0,true);
+    parts.push(lh, nm, data);
+    const [ch, cv] = hdr(46);
+    cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true); cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true);
+    cv.setUint16(12,0,true); cv.setUint16(14,0x21,true); cv.setUint32(16,c,true); cv.setUint32(20,data.length,true); cv.setUint32(24,data.length,true);
+    cv.setUint16(28,nm.length,true); cv.setUint32(42,off,true);
+    central.push(ch, nm);
+    off += 30 + nm.length + data.length;
+  }
+  const csize = central.reduce((s, b) => s + b.length, 0);
+  const [eh, ev] = hdr(22);
+  ev.setUint32(0,0x06054b50,true); ev.setUint16(8,central.length/2,true); ev.setUint16(10,central.length/2,true); ev.setUint32(12,csize,true); ev.setUint32(16,off,true);
+  return new Blob([...parts, ...central, eh]);
+}
 async function saveBulk(){
   const good = savableRows();
   const forced = good.filter(x => x.st === 'code').length;
@@ -771,7 +885,8 @@ async function loadLog(){
 $('csvBtn').onclick = () => {
   const head = ['نام','کد ملی','شماره پرسنلی','عنوان دوره','تاریخ','ساعت','شماره نامه','نوع گواهی','شناسه'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
-  const csv = '\uFEFF' + [head].concat(filtered().map(r => [r.name,r.nationalCode,r.personnel,r.course,r.date,r.hour,r.letter,r.type,r.id])).map(r => r.map(q).join(',')).join('\r\n');
+  const txt = v => { v = toEn(v).trim(); return v ? '="' + v + '"' : ''; };   /* اکسل صفرِ اول را حذف نکند */
+  const csv = '\uFEFF' + [head.map(q).join(',')].concat(filtered().map(r => [q(r.name), q(txt(r.nationalCode)), q(txt(r.personnel)), q(r.course), q(txt(r.date)), q(toEn(r.hour)), q(txt(r.letter)), q(r.type), q(r.id)].join(','))).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })); a.download = 'certificates.csv'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
