@@ -47,20 +47,61 @@ textarea{resize:vertical;min-height:72px}
 .warn{color:var(--warn)}
 .err{color:var(--bad);font-weight:700;font-size:16px;margin-top:14px;min-height:24px}
 h3{font-family:'B Titr',Tahoma,sans-serif;color:var(--navy);font-size:18px;margin:16px 0 8px}
-/* ورود: ساده، شیک و وسط‌چین */
-body.is-login{background:radial-gradient(900px 520px at 50% 18%,#2a6fd0 0%,#2a6fd000 70%),linear-gradient(160deg,#0a2150 0%,#0f2f66 55%,#123a7e 100%) fixed}
-.login-wrap{min-height:calc(100vh - 36px);display:flex;align-items:center;justify-content:center}
-.login-card{position:relative;width:100%;max-width:350px;text-align:center;padding:34px 26px 26px;background:#fff;border-radius:22px;box-shadow:0 30px 70px #00000055,0 0 0 1px #ffffff22;overflow:hidden}
-.login-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#b07d1c,#e6c36a,#b07d1c)}
-.login-card .llogo{height:84px;width:auto;display:block;margin:0 auto 12px;filter:brightness(0) invert(15%) sepia(65%) saturate(2400%) hue-rotate(207deg) brightness(.95)}
-.login-card h2{font-family:'B Titr',Tahoma,sans-serif;color:var(--navy);font-size:20px;margin:0 0 6px}
-.login-card h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:var(--gold);margin:10px auto 0}
-.pwbox{position:relative;margin-top:22px}
-.pwbox svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:#8aa0c4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.login-card input{text-align:center;font-size:20px;letter-spacing:2px;padding:11px 40px;background:#f6f9ff}
-.login-card input:focus{background:#fff;box-shadow:0 0 0 4px #2563eb1f}
-.login-card .btn{width:100%;margin-top:14px;padding:11px 20px;font-size:18px}
-.login-card .err{font-size:15px;margin-top:12px;min-height:0}
+/* ورود: رسمی، دوستونه، با نقش هندسی */
+body.is-login{background:
+  radial-gradient(1000px 600px at 50% 0%,#1d5fc055 0%,#1d5fc000 70%),
+  linear-gradient(160deg,#071a40 0%,#0c2554 50%,#0f2f66 100%) fixed}
+html:has(body.is-login){background:#071a40}
+body.is-login .wrap-all{max-width:none;padding:0}
+.login-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 18px;gap:18px}
+.login-card{position:relative;width:100%;max-width:880px;display:grid;grid-template-columns:1fr 1.1fr;background:#fff;border-radius:20px;box-shadow:0 40px 90px #0000006b,0 0 0 1px #ffffff1a;overflow:hidden;animation:lgIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lgIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+/* ستون معرفی (راست) */
+.lg-brand{position:relative;color:#fff;text-align:center;padding:44px 34px 34px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0c2554 0%,#123a7e 55%,#1a54ad 100%)}
+.lg-brand::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;width:4px;background:linear-gradient(180deg,#b07d1c,#e6c36a 50%,#b07d1c)}
+.lg-logo{height:96px;width:auto;filter:brightness(0) invert(1);display:block;margin:0 auto 16px}
+.lg-brand .lg-org{font-family:'B Titr',Tahoma,sans-serif;font-size:17px;line-height:1.9;margin:0 0 4px;opacity:.9}
+.lg-brand .lg-sys{font-family:'B Titr',Tahoma,sans-serif;font-size:23px;line-height:1.8;margin:0;color:#fff}
+.lg-brand .lg-sub{font-size:16px;opacity:.78;margin:6px 0 0}
+/* ستون فرم (چپ) */
+.lg-form{padding:46px 44px 34px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.lg-form h2{font-family:'B Titr',Tahoma,sans-serif;color:var(--navy);font-size:22px;margin:0;line-height:1.8}
+.lg-form .lg-lead{color:var(--mut);font-size:16px;margin:2px 0 26px}
+.lg-form label{font-size:15px;margin-bottom:6px;text-align:center}
+.pwbox{position:relative}
+.pwbox .ic{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:#8aa0c4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .2s}
+.pwbox:focus-within .ic{stroke:var(--blue)}
+.pwbox .eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;border-radius:9px;cursor:pointer;display:grid;place-items:center;color:#8aa0c4}
+.pwbox .eye:hover{background:var(--soft);color:var(--blue)}
+.pwbox .eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.login-card input#pw{direction:ltr;text-align:center;font-family:Tahoma,sans-serif;font-size:17px;letter-spacing:1px;padding:12px 46px;height:52px;background:#f6f9ff;border-radius:12px}
+.login-card input#pw::placeholder{direction:rtl;text-align:center;font-family:'B Nazanin',Tahoma,sans-serif;letter-spacing:0;font-size:17px;color:#9aa8bf}
+.login-card input#pw:focus{background:#fff;box-shadow:0 0 0 4px #2563eb1f}
+.caps{display:none;font-size:13.5px;color:var(--warn);margin-top:6px;font-weight:700}
+.caps.on{display:block}
+.login-card .btn.pri{width:100%;margin-top:20px;height:52px;font-size:18px;border-radius:12px;letter-spacing:.3px}
+.login-card .btn.pri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.login-card .err{font-size:15px;margin-top:14px;min-height:0;display:flex;gap:8px;align-items:center;justify-content:center;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:8px 12px}
+.login-card .err:empty{display:none}
+.login-card .err::before{content:"!";flex:none;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;display:grid;place-items:center;font-family:Tahoma;font-size:13px}
+.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.lg-back{margin-top:18px;text-align:center;font-size:15px}
+.lg-back a{color:var(--blue);text-decoration:none;font-weight:700}
+.lg-back a:hover{text-decoration:underline}
+.lg-copy{color:#c7d3ea;font-size:13.5px;text-align:center;opacity:.8}
+.lg-copy b{color:#fff;font-weight:normal}
+@media(max-width:760px){
+ .login-card{grid-template-columns:1fr;max-width:420px}
+ .lg-brand{padding:28px 22px 24px}
+ .lg-brand::after{inset:auto 0 0 0;width:auto;height:4px;background:linear-gradient(90deg,#b07d1c,#e6c36a 50%,#b07d1c)}
+ .lg-logo{height:72px;margin-bottom:10px}
+ .lg-brand .lg-sys{font-size:20px}
+ .lg-form{padding:28px 24px 24px}
+ .lg-form .lg-lead{margin-bottom:18px}
+}
+@media(prefers-reduced-motion:reduce){.login-card,.shake{animation:none}}
 /* چرخ انتظار روی دکمه‌ها */
 .btn.loading,.btn.loading:disabled{position:relative;color:transparent!important;pointer-events:none;opacity:1;cursor:progress}
 .btn.loading::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sp .75s linear infinite}
@@ -154,15 +195,28 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
 <!-- ورود -->
 <div class="login-wrap" id="login">
   <form class="login-card" id="loginForm" autocomplete="on">
-    <img class="llogo" id="loginLogo" alt="">
-    <h2>ورود مدیر سامانه</h2>
-    <div class="pwbox">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
-      <input id="pw" type="password" autocomplete="current-password" placeholder="رمز عبور" aria-label="رمز عبور" required>
+    <aside class="lg-brand">
+      <img class="lg-logo" id="loginLogo" alt="لوگوی اداره آموزش و پرورش استثنایی">
+      <p class="lg-org">اداره آموزش و پرورش استثنایی استان یزد</p>
+      <h1 class="lg-sys">سامانه گواهی‌نامه‌ها</h1>
+      <p class="lg-sub">صدور، مدیریت و استعلام گواهی‌نامه‌ها</p>
+    </aside>
+    <div class="lg-form">
+      <h2>ورود به پنل مدیریت</h2>
+      <p class="lg-lead">برای ادامه، رمز عبور مدیر سامانه را وارد کنید.</p>
+      <label for="pw">رمز عبور</label>
+      <div class="pwbox">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+        <input id="pw" type="password" autocomplete="current-password" placeholder="رمز عبور را وارد کنید" required>
+        <button type="button" class="eye" id="pwEye" aria-label="نمایش رمز عبور" title="نمایش رمز عبور"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div class="caps" id="pwCaps">⚠ کلید Caps Lock روشن است.</div>
+      <button class="btn pri" id="loginBtn">ورود به سامانه</button>
+      <div class="err" id="loginErr" role="alert"></div>
+      <div class="lg-back"><a href="index.html">بازگشت به صفحهٔ استعلام گواهی‌نامه</a></div>
     </div>
-    <button class="btn pri" id="loginBtn">ورود</button>
-    <div class="err" id="loginErr"></div>
   </form>
+  <div class="lg-copy">کلیه حقوق این سامانه متعلق به <b>اداره آموزش و پرورش استثنایی استان یزد</b> می‌باشد. © ۱۴۰۵</div>
 </div>
 
 <!-- برنامه -->
@@ -353,16 +407,21 @@ function toast(msg, kind){ const t=$('toast'); t.textContent=msg; t.className='t
 
 /* ---------- ورود / خروج ---------- */
 $('loginLogo').src = $('hlogo').src;
-function showLogin(msg){ document.body.classList.add('is-login'); $('hdr').hidden=true; $('ftr').hidden=true; token=''; sessionStorage.removeItem('adm_token'); $('app').hidden=true; $('login').hidden=false; $('loginErr').textContent=msg||''; $('busy').hidden=true; }
+function showLogin(msg){ document.body.classList.add('is-login'); $('hdr').hidden=true; $('ftr').hidden=true; token=''; sessionStorage.removeItem('adm_token'); $('app').hidden=true; $('login').hidden=false; $('loginErr').textContent=msg||''; $('busy').hidden=true; setTimeout(()=>$('pw').focus(),50); }
 function showApp(){ document.body.classList.remove('is-login'); $('hdr').hidden=false; $('ftr').hidden=false; $('login').hidden=true; $('app').hidden=false; }
+function lgShake(){ const c=$('loginForm'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+$('pwEye').onclick = () => { const i=$('pw'), show=i.type==='password'; i.type=show?'text':'password'; const t=show?'پنهان کردن رمز عبور':'نمایش رمز عبور'; $('pwEye').setAttribute('aria-label',t); $('pwEye').title=t;
+  $('pwEye').innerHTML = show ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; i.focus(); };
+['keydown','keyup'].forEach(ev => $('pw').addEventListener(ev, e => { if (e.getModifierState) $('pwCaps').classList.toggle('on', e.getModifierState('CapsLock')); }));
+$('pw').addEventListener('blur', () => $('pwCaps').classList.remove('on'));
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); const lb=$('loginBtn'); lb.disabled=true; lb.classList.add('loading'); $('loginErr').textContent='';
   try {
     const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'login', password: $('pw').value }) });
     const j = await res.json();
-    if (!j.ok) { $('loginErr').textContent = j.error || 'ورود ناموفق بود.'; return; }
+    if (!j.ok) { $('loginErr').textContent = j.error || 'ورود ناموفق بود.'; lgShake(); $('pw').select(); return; }
     token = j.token; sessionStorage.setItem('adm_token', token); $('pw').value=''; showApp(); await loadAll();
-  } catch(err){ $('loginErr').textContent = 'ارتباط با سرور برقرار نشد.'; }
+  } catch(err){ $('loginErr').textContent = 'ارتباط با سرور برقرار نشد.'; lgShake(); }
   finally { lb.disabled=false; lb.classList.remove('loading'); }
 });
 $('logoutBtn').onclick = async () => { await run(async () => { try { await api('logout'); } catch(e){} }, $('logoutBtn')); showLogin(''); };
