@@ -47,14 +47,26 @@ textarea{resize:vertical;min-height:72px}
 .warn{color:var(--warn)}
 .err{color:var(--bad);font-weight:700;font-size:16px;margin-top:14px;min-height:24px}
 h3{font-family:'B Titr',Tahoma,sans-serif;color:var(--navy);font-size:18px;margin:16px 0 8px}
-/* ورود: ساده و وسط‌چین */
+/* ورود: ساده، شیک و وسط‌چین */
+body.is-login{background:radial-gradient(900px 520px at 50% 18%,#2a6fd0 0%,#2a6fd000 70%),linear-gradient(160deg,#0a2150 0%,#0f2f66 55%,#123a7e 100%) fixed}
 .login-wrap{min-height:calc(100vh - 36px);display:flex;align-items:center;justify-content:center}
-.login-card{width:100%;max-width:340px;text-align:center;padding:30px 24px 24px;background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:18px;box-shadow:0 14px 36px #102a5618}
-.login-card .llogo{height:78px;width:auto;display:block;margin:0 auto 10px;filter:brightness(0) invert(15%) sepia(65%) saturate(2400%) hue-rotate(207deg) brightness(.95)}
-.login-card h2{font-family:'B Titr',Tahoma,sans-serif;color:var(--navy);font-size:19px;margin:0 0 20px}
-.login-card input{text-align:center;font-size:20px;letter-spacing:2px}
-.login-card .btn{width:100%;margin-top:14px;padding:10px 20px;font-size:18px}
+.login-card{position:relative;width:100%;max-width:350px;text-align:center;padding:34px 26px 26px;background:#fff;border-radius:22px;box-shadow:0 30px 70px #00000055,0 0 0 1px #ffffff22;overflow:hidden}
+.login-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#b07d1c,#e6c36a,#b07d1c)}
+.login-card .llogo{height:84px;width:auto;display:block;margin:0 auto 12px;filter:brightness(0) invert(15%) sepia(65%) saturate(2400%) hue-rotate(207deg) brightness(.95)}
+.login-card h2{font-family:'B Titr',Tahoma,sans-serif;color:var(--navy);font-size:20px;margin:0 0 6px}
+.login-card h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:var(--gold);margin:10px auto 0}
+.pwbox{position:relative;margin-top:22px}
+.pwbox svg{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:#8aa0c4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.login-card input{text-align:center;font-size:20px;letter-spacing:2px;padding:11px 40px;background:#f6f9ff}
+.login-card input:focus{background:#fff;box-shadow:0 0 0 4px #2563eb1f}
+.login-card .btn{width:100%;margin-top:14px;padding:11px 20px;font-size:18px}
 .login-card .err{font-size:15px;margin-top:12px;min-height:0}
+/* چرخ انتظار روی دکمه‌ها */
+.btn.loading,.btn.loading:disabled{position:relative;color:transparent!important;pointer-events:none;opacity:1;cursor:progress}
+.btn.loading::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border:3px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sp .75s linear infinite}
+.btn.sm.loading::after{width:14px;height:14px;border-width:2.5px}
+.btn:not(.pri).loading::after{border-color:#174ea633;border-top-color:var(--blue)}
+.btn.bad.loading::after{border-color:#dc262633;border-top-color:var(--bad)}
 /* نوار ناوبری */
 .navbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:16px 0;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 10px #102a560d}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
@@ -78,6 +90,12 @@ td.acts{white-space:nowrap}
 .chip{display:inline-block;padding:0 10px;border-radius:99px;background:var(--soft);color:var(--blue);font-size:14px;white-space:nowrap;border:1px solid #bfd4f2}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:14px}
 .empty{padding:36px 10px;text-align:center;color:var(--mut)}
+/* کدهای نادرست */
+.badcode,tr:nth-child(even) td.badcode{background:#fecaca!important;color:#b91c1c;font-weight:700}
+input.badin{border-color:#dc2626!important;background:#fef2f2}
+.hint.bad{color:var(--bad);font-weight:700}
+.alertbox{background:#fef2f2;border:1.5px solid #fca5a5;color:#991b1b;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:15.5px;line-height:1.9;max-height:220px;overflow:auto}
+.st-code{color:#b91c1c;font-weight:700}
 /* آپلود */
 .drop{border:2.5px dashed var(--line2);border-radius:16px;background:var(--soft2);padding:26px 14px;text-align:center;cursor:pointer;transition:.2s}
 .drop:hover,.drop.over{border-color:var(--blue);background:var(--soft)}
@@ -124,7 +142,7 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
 }
 </style>
 </head>
-<body>
+<body class="is-login">
 <div class="wrap-all">
 
 <header class="portal-header" id="hdr" hidden>
@@ -138,7 +156,10 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
   <form class="login-card" id="loginForm" autocomplete="on">
     <img class="llogo" id="loginLogo" alt="">
     <h2>ورود مدیر سامانه</h2>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="رمز عبور" aria-label="رمز عبور" required>
+    <div class="pwbox">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="رمز عبور" aria-label="رمز عبور" required>
+    </div>
     <button class="btn pri" id="loginBtn">ورود</button>
     <div class="err" id="loginErr"></div>
   </form>
@@ -155,7 +176,6 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
       <button class="tab" data-t="log">گزارش تغییرات</button>
     </div>
     <div class="side">
-      <button class="btn sm" id="sheetBtn" hidden>باز کردن گوگل شیت</button>
       <button class="btn sm" id="refreshBtn">تازه‌سازی</button>
       <button class="btn sm" id="logoutBtn">خروج</button>
     </div>
@@ -168,6 +188,7 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
         <input id="q" class="grow" placeholder="جستجو: نام، کد ملی، شماره پرسنلی، دوره، شماره نامه یا شناسه…">
         <select id="typeFilter"></select>
         <button class="btn pri" id="addBtn">+ گواهی جدید</button>
+        <button class="btn bad" id="badBtn" hidden></button>
         <button class="btn" id="csvBtn">خروجی CSV</button>
         <span class="meta" id="count"></span>
       </div>
@@ -247,7 +268,7 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
   <div class="grid">
     <div class="full"><label>نام و نام خانوادگی *</label><input id="fName" required></div>
     <div><label>کد ملی *</label><input id="fNc" inputmode="numeric" required><div class="hint" id="ncHint"></div></div>
-    <div><label>شماره پرسنلی</label><input id="fPers" inputmode="numeric"></div>
+    <div><label>شماره پرسنلی</label><input id="fPers" inputmode="numeric"><div class="hint" id="persHint"></div></div>
     <div class="full"><label>عنوان دوره / فعالیت *</label><textarea id="fCourse" required></textarea></div>
     <div><label>تاریخ</label><input id="fDate" placeholder="۱۴۰۵/۰۹/۱۴"></div>
     <div><label>ساعت</label><input id="fHour"></div>
@@ -272,7 +293,7 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
     <div class="full"><div class="idbox" id="tPrev" style="direction:rtl;text-align:right"></div>
       <div class="hint" id="tKeyHint"></div></div>
   </div>
-  <div class="foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn pri">ذخیره</button></div>
+  <div class="foot"><button type="button" class="btn" data-close>انصراف</button><button class="btn pri" id="tSave">ذخیره</button></div>
 </form></div>
 
 <div class="busy" id="busy" hidden><div class="spin"></div></div>
@@ -292,10 +313,21 @@ const toEn = s => String(s == null ? '' : s).replace(/[۰-۹]/g, d => '۰۱۲۳�
 const fix = s => String(s == null ? '' : s).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/\s+/g,' ').trim();
 const ncDigits = s => toEn(s).replace(/\D/g,'');
 const idKey = r => [ncDigits(r.nationalCode).padStart(10,'0'), toEn(fix(r.course)), toEn(fix(r.date)), toEn(fix(r.letter))].join('|');
+const fa = s => String(s).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const CODE_LEN = { nationalCode: 10, personnel: 8 };
+const CODE_LBL = { nationalCode: 'کد ملی', personnel: 'کد پرسنلی' };
+/* خالی = مشکلی نیست (برای کد پرسنلی)؛ برای کد ملی خالی بودن جداگانه رد می‌شود */
+function codeProblem(kind, v){
+  const raw = String(v == null ? '' : v).trim(); if (!raw) return '';
+  const en = toEn(raw);
+  if (!/^\d+$/.test(en)) return 'فقط باید شامل رقم باشد';
+  return en.length === CODE_LEN[kind] ? '' : fa(en.length) + ' رقم دارد (' + fa(CODE_LEN[kind]) + ' رقم لازم است)';
+}
+const recBad = r => !!(codeProblem('nationalCode', r.nationalCode) || codeProblem('personnel', r.personnel));
 function validNC(c){ if(!/^\d{10}$/.test(c)||/^(\d)\1{9}$/.test(c)) return false; let s=0; for(let i=0;i<9;i++) s+=(+c[i])*(10-i); const r=s%11,k=+c[9]; return r<2?k===r:k===11-r; }
 
 let token = sessionStorage.getItem('adm_token') || '';
-let S = { records:[], types:[], sheetUrl:'', q:'', type:'', sort:{k:'row',d:-1}, page:1, editing:null, typeEdit:null, bulkRows:[] };
+let S = { onlyBad:false, records:[], types:[], q:'', type:'', sort:{k:'row',d:-1}, page:1, editing:null, typeEdit:null, bulkRows:[] };
 
 /* ---------- ارتباط با سرور ---------- */
 async function api(action, data){
@@ -304,41 +336,45 @@ async function api(action, data){
   if (j.auth === false) { showLogin('نشست منقضی شده؛ دوباره وارد شوید.'); throw new Error(j.error); }
   return j;
 }
-async function run(fn){
-  $('busy').hidden = false;
+let spinDepth = 0;
+async function run(fn, btn){
+  let overlay = false;
+  if (btn) { spinDepth++; btn.classList.add('loading'); btn.disabled = true; }
+  else if (spinDepth === 0) { overlay = true; $('busy').hidden = false; }
   try { return await fn(); }
   catch(e){ if (e && e.message) toast(e.message, 'bad'); }
-  finally { $('busy').hidden = true; }
+  finally {
+    if (btn) { spinDepth--; btn.classList.remove('loading'); btn.disabled = false; }
+    if (overlay) $('busy').hidden = true;
+  }
 }
 let tt;
 function toast(msg, kind){ const t=$('toast'); t.textContent=msg; t.className='toast '+(kind||''); t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true, 4500); }
 
 /* ---------- ورود / خروج ---------- */
 $('loginLogo').src = $('hlogo').src;
-function showLogin(msg){ $('hdr').hidden=true; $('ftr').hidden=true; token=''; sessionStorage.removeItem('adm_token'); $('app').hidden=true; $('login').hidden=false; $('loginErr').textContent=msg||''; $('busy').hidden=true; }
-function showApp(){ $('hdr').hidden=false; $('ftr').hidden=false; $('login').hidden=true; $('app').hidden=false; }
+function showLogin(msg){ document.body.classList.add('is-login'); $('hdr').hidden=true; $('ftr').hidden=true; token=''; sessionStorage.removeItem('adm_token'); $('app').hidden=true; $('login').hidden=false; $('loginErr').textContent=msg||''; $('busy').hidden=true; }
+function showApp(){ document.body.classList.remove('is-login'); $('hdr').hidden=false; $('ftr').hidden=false; $('login').hidden=true; $('app').hidden=false; }
 $('loginForm').addEventListener('submit', async e => {
-  e.preventDefault(); $('loginBtn').disabled=true; $('loginErr').textContent='';
+  e.preventDefault(); const lb=$('loginBtn'); lb.disabled=true; lb.classList.add('loading'); $('loginErr').textContent='';
   try {
     const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'login', password: $('pw').value }) });
     const j = await res.json();
     if (!j.ok) { $('loginErr').textContent = j.error || 'ورود ناموفق بود.'; return; }
     token = j.token; sessionStorage.setItem('adm_token', token); $('pw').value=''; showApp(); await loadAll();
   } catch(err){ $('loginErr').textContent = 'ارتباط با سرور برقرار نشد.'; }
-  finally { $('loginBtn').disabled=false; }
+  finally { lb.disabled=false; lb.classList.remove('loading'); }
 });
-$('logoutBtn').onclick = async () => { try { await api('logout'); } catch(e){} showLogin(''); };
-$('refreshBtn').onclick = () => loadAll();
-$('sheetBtn').onclick = () => { if (S.sheetUrl) window.open(S.sheetUrl, '_blank', 'noopener'); };
+$('logoutBtn').onclick = async () => { await run(async () => { try { await api('logout'); } catch(e){} }, $('logoutBtn')); showLogin(''); };
+$('refreshBtn').onclick = () => loadAll($('refreshBtn'));
 
-async function loadAll(){
+async function loadAll(btn){
   await run(async () => {
     const j = await api('list');
     if (!j.ok) { toast(j.error, 'bad'); return; }
-    S.records = j.records; S.types = j.types; S.sheetUrl = j.sheetUrl || '';
-    $('sheetBtn').hidden = !S.sheetUrl;
+    S.records = j.records; S.types = j.types;
     fillTypeSelects(); renderAll();
-  });
+  }, btn);
 }
 
 /* ---------- تب‌ها ---------- */
@@ -363,6 +399,7 @@ function filtered(){
   const q = fix(toEn(S.q)).toLowerCase();
   let a = S.records.filter(r => {
     if (S.type && r.type !== S.type) return false;
+    if (S.onlyBad && !recBad(r)) return false;
     if (!q) return true;
     return fix(toEn([r.name,r.nationalCode,r.personnel,r.course,r.date,r.letter,r.id,r.type].join(' '))).toLowerCase().includes(q);
   });
@@ -378,8 +415,8 @@ function renderRecords(){
   $('tbody').innerHTML = slice.length ? slice.map(r => `<tr>
     <td data-l="سطر" class="num">${r.row}</td>
     <td data-l="نام"><b>${esc(r.name)}</b></td>
-    <td data-l="کد ملی" class="num">${esc(r.nationalCode)}</td>
-    <td data-l="پرسنلی" class="num">${esc(r.personnel)}</td>
+    <td data-l="کد ملی" class="num ${codeProblem('nationalCode', r.nationalCode) ? 'badcode' : ''}" title="${esc(codeProblem('nationalCode', r.nationalCode))}">${esc(r.nationalCode)}</td>
+    <td data-l="پرسنلی" class="num ${codeProblem('personnel', r.personnel) ? 'badcode' : ''}" title="${esc(codeProblem('personnel', r.personnel))}">${esc(r.personnel)}</td>
     <td data-l="دوره">${esc(r.course)}</td>
     <td data-l="تاریخ" class="num">${esc(r.date)}</td>
     <td data-l="ساعت" class="num">${esc(r.hour)}</td>
@@ -389,11 +426,15 @@ function renderRecords(){
       <button class="btn sm" data-a="link" data-row="${r.row}">لینک</button>
       <button class="btn sm bad" data-a="del" data-row="${r.row}">حذف</button></td></tr>`).join('')
     : '<tr><td colspan="10" class="empty">موردی پیدا نشد.</td></tr>';
+  const nBad = S.records.filter(recBad).length;
+  $('badBtn').hidden = !nBad && !S.onlyBad;
+  $('badBtn').textContent = S.onlyBad ? 'نمایش همه‌ی گواهی‌ها' : 'کدهای نادرست (' + fa(nBad) + ')';
   $('pinfo').textContent = 'صفحه ' + S.page + ' از ' + pages;
   $('prev').disabled = S.page <= 1; $('next').disabled = S.page >= pages;
 }
 $('q').addEventListener('input', e => { S.q = e.target.value; S.page = 1; renderRecords(); });
 $('typeFilter').onchange = e => { S.type = e.target.value; S.page = 1; renderRecords(); };
+$('badBtn').onclick = () => { S.onlyBad = !S.onlyBad; S.page = 1; renderRecords(); };
 $('prev').onclick = () => { S.page--; renderRecords(); };
 $('next').onclick = () => { S.page++; renderRecords(); };
 document.querySelector('#t-records thead').addEventListener('click', e => {
@@ -405,7 +446,7 @@ $('tbody').addEventListener('click', e => {
   const rec = S.records.find(r => r.row === +b.dataset.row); if (!rec) return;
   if (b.dataset.a === 'edit') openRec(rec);
   if (b.dataset.a === 'link') copyLink(rec);
-  if (b.dataset.a === 'del') delRec(rec);
+  if (b.dataset.a === 'del') delRec(rec, b);
 });
 function verifyLink(rec){
   const base = SITE_URL || location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
@@ -416,13 +457,13 @@ async function copyLink(rec){
   try { await navigator.clipboard.writeText(l); toast('لینک تأیید اصالت کپی شد.', 'ok'); }
   catch(e){ prompt('لینک تأیید اصالت:', l); }
 }
-async function delRec(rec){
+async function delRec(rec, btn){
   if (!confirm('این گواهی حذف شود؟\n\n' + rec.name + '\n' + rec.course + '\n\nQR چاپ‌شده‌ی آن دیگر معتبر نخواهد بود. (نسخه‌ی سطر در «گزارش تغییرات» می‌ماند.)')) return;
   await run(async () => {
     const j = await api('delete', { row: rec.row, expectId: rec.id });
     if (!j.ok) { toast(j.error, 'bad'); await loadAll(); return; }
     toast('گواهی حذف شد.', 'ok'); await loadAll();
-  });
+  }, btn);
 }
 
 /* ---------- فرم گواهی ---------- */
@@ -434,15 +475,20 @@ function openRec(rec){
   $('fCourse').value = r.course || ''; $('fDate').value = r.date || ''; $('fHour').value = r.hour || ''; $('fLetter').value = r.letter || '';
   $('fType').value = r.type || (S.types[0] && S.types[0].key) || '';
   $('idRow').hidden = !rec; if (rec) $('fId').textContent = rec.id;
-  ncHint(); $('recModal').hidden = false; $('fName').focus();
+  codeHints(); $('recModal').hidden = false; $('fName').focus();
 }
-function ncHint(){
-  const c = ncDigits($('fNc').value), h = $('ncHint');
-  if (!c) { h.textContent=''; return; }
-  if (validNC(c)) { h.textContent='✓ کد ملی معتبر است'; h.className='hint'; h.style.color='var(--ok)'; }
-  else { h.textContent = c.length === 10 ? 'رقم کنترل کد ملی درست نیست (فقط هشدار)' : 'کد ملی ۱۰ رقمی نیست (فقط هشدار)'; h.className='hint warn'; h.style.color=''; }
+function codeHints(){
+  const hint = (kind, inputId, hintId) => {
+    const h = $(hintId), inp = $(inputId), v = inp.value, p = codeProblem(kind, v);
+    inp.classList.toggle('badin', !!p);
+    if (p) { h.textContent = '⚠ ' + CODE_LBL[kind] + ' ' + p + ' — در گوگل شیت قرمز می‌شود'; h.className = 'hint bad'; h.style.color = ''; }
+    else if (kind === 'nationalCode' && v.trim() && !validNC(ncDigits(v))) { h.textContent = 'رقم کنترل کد ملی درست نیست (فقط هشدار)'; h.className = 'hint warn'; h.style.color = ''; }
+    else if (v.trim()) { h.textContent = '✓'; h.className = 'hint'; h.style.color = 'var(--ok)'; }
+    else { h.textContent = ''; h.className = 'hint'; }
+  };
+  hint('nationalCode', 'fNc', 'ncHint'); hint('personnel', 'fPers', 'persHint');
 }
-$('fNc').addEventListener('input', ncHint);
+$('fNc').addEventListener('input', codeHints); $('fPers').addEventListener('input', codeHints);
 $('addBtn').onclick = () => openRec(null);
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').hidden = true);
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('mousedown', e => { if (e.target === m) m.hidden = true; }));
@@ -451,6 +497,8 @@ $('recForm').addEventListener('submit', async e => {
   e.preventDefault();
   const rec = { name:$('fName').value, nationalCode:$('fNc').value, personnel:$('fPers').value, course:$('fCourse').value,
                 date:$('fDate').value, hour:$('fHour').value, letter:$('fLetter').value, type:$('fType').value };
+  const probs = ['nationalCode', 'personnel'].map(k => { const p = codeProblem(k, k === 'personnel' ? rec.personnel : rec.nationalCode); return p ? CODE_LBL[k] + ' ' + p : ''; }).filter(Boolean);
+  if (probs.length && !confirm('⚠ ' + probs.join('\n') + '\n\nبا این حال ذخیره شود؟ (در گوگل شیت قرمز می‌شود)')) return;
   const old = S.editing;
   if (old) {
     rec.row = old.row;
@@ -460,7 +508,7 @@ $('recForm').addEventListener('submit', async e => {
     const j = await api('save', { record: rec, expectId: old ? old.id : undefined });
     if (!j.ok) { toast(j.error, 'bad'); return; }
     $('recModal').hidden = true; toast('ذخیره شد.', 'ok'); await loadAll();
-  });
+  }, $('recSave'));
 });
 
 /* ---------- آپلود اکسل / افزودن گروهی ---------- */
@@ -484,47 +532,61 @@ function mapHeader(row){
   });
   return hits >= 2 ? map : null;
 }
-/* rows: آرایه‌ای از آرایه‌ها (سطرهای اکسل یا Paste) */
-function rowsToPreview(rows){
+/* rows: آرایه‌ای از آرایه‌ها (سطرهای اکسل یا Paste)؛ startRow = شماره‌ی (صفرمبنای) اولین سطر در فایل */
+function rowsToPreview(rows, startRow){
+  startRow = startRow || 0;
   const sh = { course:$('bCourse').value, date:$('bDate').value, hour:$('bHour').value, letter:$('bLetter').value, type:$('bType').value };
-  rows = rows.filter(r => r.some(c => String(c == null ? '' : c).trim() !== ''));
+  let items = rows.map((r, i) => ({ r, line: startRow + i + 1 })).filter(x => x.r.some(c => String(c == null ? '' : c).trim() !== ''));
   let map = null, note = '';
-  if (rows.length) { map = mapHeader(rows[0]); if (map) { rows = rows.slice(1); note = 'ستون‌ها بر اساس عنوان سطر اول شناسایی شدند.'; } else note = 'عنوان ستون‌ها پیدا نشد؛ ترتیب پیش‌فرض (نام، کد ملی، شماره پرسنلی، دوره، تاریخ، ساعت، شماره نامه، نوع) فرض شد.'; }
+  if (items.length) { map = mapHeader(items[0].r); if (map) { items = items.slice(1); note = 'ستون‌ها بر اساس عنوان سطر اول شناسایی شدند.'; } else note = 'عنوان ستون‌ها پیدا نشد؛ ترتیب پیش‌فرض (نام، کد ملی، شماره پرسنلی، دوره، تاریخ، ساعت، شماره نامه، نوع) فرض شد.'; }
   if (map && (!('name' in map) || !('nationalCode' in map))) return { error: 'ستون «نام» یا «کد ملی» در عنوان‌های فایل پیدا نشد.' };
-  const seen = new Set(S.records.map(idKey));
-  const out = rows.map((c, n) => {
+  const seen = new Set(S.records.map(idKey)), problems = [];
+  const out = items.map(({ r: c, line }) => {
     const get = f => { const i = map ? map[f] : FIELDS.indexOf(f); return i === undefined || i < 0 ? '' : String(c[i] == null ? '' : c[i]).trim(); };
     const r = { name:get('name'), nationalCode:get('nationalCode'), personnel:get('personnel'), course:get('course') || sh.course,
                 date:get('date') || sh.date, hour:get('hour') || sh.hour, letter:get('letter') || sh.letter, type:get('type') || sh.type };
     const nc = ncDigits(r.nationalCode);
+    const pNC = codeProblem('nationalCode', r.nationalCode), pPE = codeProblem('personnel', r.personnel);
+    if (pNC) problems.push({ line, text: 'کد ملی «' + r.nationalCode + '» ← ' + pNC });
+    if (pPE) problems.push({ line, text: 'کد پرسنلی «' + r.personnel + '» ← ' + pPE });
     let st = 'ok', msg = 'آماده';
     if (!fix(r.name)) { st='bad'; msg='نام خالی'; }
-    else if (!nc || nc.length > 10) { st='bad'; msg='کد ملی نامعتبر'; }
+    else if (!nc) { st='bad'; msg='کد ملی خالی یا بدون رقم'; }
+    else if (nc.length > 20) { st='bad'; msg='کد ملی بیش از حد طولانی'; }
     else if (!fix(r.course)) { st='bad'; msg='عنوان دوره خالی'; }
     else if (r.type && !S.types.some(t => t.key === fix(r.type).replace(/\u200c/g,' '))) { st='bad'; msg='نوع «' + r.type + '» تعریف نشده'; }
     else {
       const k = idKey(r);
       if (seen.has(k)) { st='dup'; msg='تکراری (قبلاً ثبت شده)'; } else seen.add(k);
-      if (st === 'ok' && !validNC(nc.padStart(10,'0'))) msg = 'آماده (هشدار: کد ملی استاندارد نیست)';
+      if (st === 'ok' && (pNC || pPE)) { st='code'; msg = [pNC && 'کد ملی ' + pNC, pPE && 'کد پرسنلی ' + pPE].filter(Boolean).join(' · '); }
+      else if (st === 'ok' && !validNC(nc)) msg = 'آماده (هشدار: رقم کنترل کد ملی درست نیست)';
     }
-    return { n: n + 1, rec: r, st, msg };
+    return { n: line, rec: r, st, msg, pNC: !!pNC, pPE: !!pPE };
   });
-  return { rows: out, note };
+  return { rows: out, note, problems };
 }
+function savableRows(){ const force = $('bForce') && $('bForce').checked; return S.bulkRows.filter(x => x.st === 'ok' || (force && x.st === 'code')); }
+function updateSaveBtn(){ const n = savableRows().length, b = $('bSave'); if (b) { b.textContent = 'ذخیره در گوگل شیت (' + fa(n) + ' گواهی)'; b.disabled = !n; } }
 function showPreview(res){
   if (res.error) { S.bulkRows = []; $('bResult').innerHTML = `<div class="err">${esc(res.error)}</div>`; return; }
   S.bulkRows = res.rows;
-  const cnt = k => res.rows.filter(x => x.st === k).length, ok = cnt('ok');
+  const cnt = k => res.rows.filter(x => x.st === k).length;
   if (!res.rows.length) { $('bResult').innerHTML = '<p class="empty">ردیفی پیدا نشد.</p>'; return; }
-  const shown = res.rows.slice(0, 300);
-  $('bResult').innerHTML = `<h3>پیش‌نمایش</h3><p class="hint">${esc(res.note)}</p>
-    <div class="sum"><div>آماده ذخیره<b class="st-ok">${ok}</b></div><div>تکراری<b class="st-dup">${cnt('dup')}</b></div><div>دارای خطا<b class="st-bad">${cnt('bad')}</b></div><div>کل ردیف‌ها<b>${res.rows.length}</b></div></div>
-    <div class="wrap" style="max-height:420px;overflow:auto"><table style="min-width:760px"><thead><tr><th>#</th><th>نام</th><th>کد ملی</th><th>دوره</th><th>تاریخ</th><th>نوع</th><th>وضعیت</th></tr></thead><tbody>` +
-    shown.map(x => `<tr><td>${x.n}</td><td>${esc(x.rec.name)}</td><td class="num">${esc(x.rec.nationalCode)}</td><td>${esc(x.rec.course)}</td><td class="num">${esc(x.rec.date)}</td><td>${esc(x.rec.type)}</td><td class="st-${x.st}">${esc(x.msg)}</td></tr>`).join('') +
-    `</tbody></table></div>${res.rows.length > shown.length ? `<p class="hint">فقط ${shown.length} ردیف اول نمایش داده شد؛ همه‌ی ردیف‌ها بررسی شده‌اند.</p>` : ''}
-    <div class="foot"><button class="btn pri" id="bSave" ${ok ? '' : 'disabled'}>ذخیره در گوگل شیت (${ok} گواهی)</button></div>
-    <div class="hint" style="text-align:center">با ذخیره، گواهی‌ها در شیت ثبت می‌شوند و بلافاصله در سامانه‌ی استعلام قابل جستجو هستند.</div>`;
+  const shown = res.rows.slice(0, 300), pr = res.problems, nCode = cnt('code');
+  const alertBox = pr.length ? `<div class="alertbox"><b>⚠ در ${fa(new Set(pr.map(p => p.line)).size)} ردیف فایل، تعداد رقم کد ملی (۱۰ رقم) یا کد پرسنلی (۸ رقم) درست نیست:</b><br>` +
+    pr.slice(0, 40).map(p => `ردیف ${fa(p.line)} فایل — ${esc(p.text)}`).join('<br>') + (pr.length > 40 ? `<br>و ${fa(pr.length - 40)} مورد دیگر…` : '') + '</div>' : '';
+  $('bResult').innerHTML = `<h3>پیش‌نمایش</h3><p class="hint">${esc(res.note)}</p>${alertBox}
+    <div class="sum"><div>آماده ذخیره<b class="st-ok">${fa(cnt('ok'))}</b></div><div>کد نامعتبر<b class="st-code">${fa(nCode)}</b></div><div>تکراری<b class="st-dup">${fa(cnt('dup'))}</b></div><div>دارای خطا<b class="st-bad">${fa(cnt('bad'))}</b></div><div>کل ردیف‌ها<b>${fa(res.rows.length)}</b></div></div>
+    <div class="wrap" style="max-height:420px;overflow:auto"><table style="min-width:900px"><thead><tr><th>ردیف فایل</th><th>نام</th><th>کد ملی</th><th>کد پرسنلی</th><th>دوره</th><th>تاریخ</th><th>نوع</th><th>وضعیت</th></tr></thead><tbody>` +
+    shown.map(x => `<tr><td>${fa(x.n)}</td><td>${esc(x.rec.name)}</td><td class="num ${x.pNC ? 'badcode' : ''}">${esc(x.rec.nationalCode)}</td><td class="num ${x.pPE ? 'badcode' : ''}">${esc(x.rec.personnel)}</td><td>${esc(x.rec.course)}</td><td class="num">${esc(x.rec.date)}</td><td>${esc(x.rec.type)}</td><td class="st-${x.st}">${esc(x.msg)}</td></tr>`).join('') +
+    `</tbody></table></div>${res.rows.length > shown.length ? `<p class="hint">فقط ${fa(shown.length)} ردیف اول نمایش داده شد؛ همه‌ی ردیف‌ها بررسی شده‌اند.</p>` : ''}
+    ${nCode ? `<label style="margin-top:14px;cursor:pointer;text-align:center"><input type="checkbox" id="bForce"> ${fa(nCode)} ردیفِ دارای کد نامعتبر هم ذخیره شوند (در گوگل شیت قرمز می‌شوند)</label>` : ''}
+    <div class="foot"><button class="btn pri" id="bSave"></button></div>
+    <div class="hint" style="text-align:center">ردیف‌های دارای کد نامعتبر، تا وقتی تیک بالا را نزنید ذخیره نمی‌شوند. با ذخیره، گواهی‌ها در شیت ثبت می‌شوند و بلافاصله در سامانه‌ی استعلام قابل جستجو هستند.</div>`;
   $('bSave').onclick = saveBulk;
+  if ($('bForce')) $('bForce').onchange = updateSaveBtn;
+  updateSaveBtn();
+  if (pr.length) toast('در ' + fa(new Set(pr.map(p => p.line)).size) + ' ردیف، تعداد رقم کد ملی یا کد پرسنلی نادرست است.', 'bad');
 }
 async function readFile(f){
   if (!f) return;
@@ -532,14 +594,14 @@ async function readFile(f){
     await loadXLSX();
     const buf = await f.arrayBuffer();
     const wb = XLSX.read(buf, { type:'array', cellDates:false });
-    let rows = [];
+    let rows = [], startRow = 0;
     for (const name of wb.SheetNames) {
-      const r = XLSX.utils.sheet_to_json(wb.Sheets[name], { header:1, raw:false, defval:'', blankrows:false });
-      if (r.length) { rows = r; break; }
+      const ws = wb.Sheets[name];
+      const r = XLSX.utils.sheet_to_json(ws, { header:1, raw:false, defval:'', blankrows:true });
+      if (r.some(x => x.some(c => String(c).trim() !== ''))) { rows = r; startRow = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.r : 0; break; }
     }
     $('bText').value = '';
-    showPreview(rowsToPreview(rows));
-    toast('فایل «' + f.name + '» خوانده شد.', 'ok');
+    showPreview(rowsToPreview(rows, startRow));
   });
 }
 $('drop').onclick = () => $('file').click();
@@ -562,7 +624,8 @@ $('tplLink').onclick = async e => {
   });
 };
 async function saveBulk(){
-  const good = S.bulkRows.filter(x => x.st === 'ok');
+  const good = savableRows();
+  const forced = good.filter(x => x.st === 'code').length;
   if (!good.length || !confirm(good.length + ' گواهی در گوگل شیت ذخیره شود؟')) return;
   await run(async () => {
     let added = 0; const problems = [];
@@ -574,10 +637,11 @@ async function saveBulk(){
       j.skipped.forEach(s => problems.push('ردیف ' + part[s.index].n + ': ' + s.reason));
     }
     $('bText').value = ''; S.bulkRows = [];
-    $('bResult').innerHTML = `<div class="okbox">✓ ${added} گواهی در گوگل شیت ذخیره شد و هم‌اکنون در سامانه‌ی استعلام قابل جستجو است.</div>` +
+    $('bResult').innerHTML = `<div class="okbox">✓ ${fa(added)} گواهی در گوگل شیت ذخیره شد و هم‌اکنون در سامانه‌ی استعلام قابل جستجو است.</div>` +
+      (forced ? `<div class="alertbox">⚠ ${fa(forced)} ردیف با کد ملی/پرسنلی نامعتبر ذخیره شد؛ در تب «گواهی‌ها» با دکمه‌ی «کدهای نادرست» می‌توانید آن‌ها را ببینید و اصلاح کنید.</div>` : '') +
       (problems.length ? `<p class="st-bad">${problems.length} مورد ذخیره نشد:</p><div class="hint">${problems.slice(0,50).map(esc).join('<br>')}</div>` : '');
     await loadAll();
-  });
+  }, $('bSave'));
 }
 
 /* ---------- انواع گواهی ---------- */
@@ -609,7 +673,7 @@ $('typeBody').addEventListener('click', async e => {
     const j = await api('typeDelete', { key: t.key });
     if (!j.ok) { toast(j.error, 'bad'); return; }
     toast('حذف شد.', 'ok'); await loadAll();
-  });
+  }, b);
 });
 $('typeForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -618,7 +682,7 @@ $('typeForm').addEventListener('submit', async e => {
     const j = await api('typeSave', { type, isNew: !S.typeEdit });
     if (!j.ok) { toast(j.error, 'bad'); return; }
     $('typeModal').hidden = true; toast('ذخیره شد.', 'ok'); await loadAll();
-  });
+  }, $('tSave'));
 });
 
 /* ---------- آمار ---------- */
