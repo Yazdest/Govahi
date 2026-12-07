@@ -243,7 +243,7 @@ footer{text-align:center;color:var(--mut);font-size:13.5px;margin-top:26px}
         <select id="typeFilter"></select>
         <button class="btn pri" id="addBtn">+ گواهی جدید</button>
         <button class="btn bad" id="badBtn" hidden></button>
-        <button class="btn" id="csvBtn">خروجی CSV</button>
+        <button class="btn" id="csvBtn">خروجی اکسل</button>
         <span class="meta" id="count"></span>
       </div>
       <div class="wrap"><table>
@@ -435,7 +435,7 @@ $('pw').addEventListener('blur', () => $('pwCaps').classList.remove('on'));
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); const lb=$('loginBtn'); lb.disabled=true; lb.classList.add('loading'); $('loginErr').textContent='';
   try {
-    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'login', password: $('pw').value }) });
+    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'login', password: toEn($('pw').value) }) });
     const j = await res.json();
     if (!j.ok) { $('loginErr').textContent = j.error || 'ورود ناموفق بود.'; lgShake(); $('pw').select(); return; }
     token = j.token; sessionStorage.setItem('adm_token', token); $('pw').value=''; showApp(); await loadAll();
@@ -697,6 +697,52 @@ $('tplLink').onclick = async e => {
   e.preventDefault();
   await run(async () => { downloadTemplate(); });
 };
+/* ---------- استایل مشترک فایل‌های اکسل (نمونه و خروجی) ---------- */
+function xlsxStyles(){
+  const F = (name, sz, color, b) => `<font>${b?'<b/>':''}<sz val="${sz}"/><color rgb="FF${color}"/><name val="${name}"/><family val="2"/><charset val="178"/></font>`;
+  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const bd = (c, bottom) => `<border><left style="thin"><color rgb="FF${c}"/></left><right style="thin"><color rgb="FF${c}"/></right><top style="thin"><color rgb="FF${c}"/></top><bottom style="${bottom ? 'medium' : 'thin'}"><color rgb="FF${bottom || c}"/></bottom><diagonal/></border>`;
+  const al = (h, wrap) => `<alignment horizontal="${h}" vertical="center" readingOrder="2"${wrap ? ' wrapText="1"' : ''}${h === 'right' ? ' indent="1"' : ''}/>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="5">${F('B Nazanin',12,'1F2A3D')}${F('B Titr',15,'FFFFFF',1)}${F('B Nazanin',11,'7A5410',1)}${F('B Titr',12,'FFFFFF',1)}${F('B Nazanin',13,'1F2A3D')}</fonts>
+<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('0F2F66')}${fill('FDF6E7')}${fill('1D4F9C')}${fill('F3F7FD')}</fills>
+<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border>${bd('D5E1F2')}${bd('2A5DAE','C9972F')}${bd('F0DCAE')}</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="8">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">${al('center')}</xf>
+<xf numFmtId="0" fontId="2" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center',1)}</xf>
+<xf numFmtId="0" fontId="3" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center',1)}</xf>
+<xf numFmtId="49" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${al('center')}</xf>
+<xf numFmtId="49" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center')}</xf>
+<xf numFmtId="49" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${al('right')}</xf>
+<xf numFmtId="49" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('right')}</xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+}
+function xlsxFiles(workbook, styles, sheet1, sheet2){
+  const two = sheet2 != null;
+  const files = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>${two ? '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' : ''}<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': workbook,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>${two ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' : ''}<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': styles,
+    'xl/worksheets/sheet1.xml': sheet1
+  };
+  if (two) files['xl/worksheets/sheet2.xml'] = sheet2;
+  return files;
+}
+function xlsxDownload(files, name){
+  const blob = new Blob([zipStore(files)], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 /* ---------- فایل نمونه‌ی اکسل: راست‌چین، قالب‌بندی‌شده، با فهرست کشویی نوع گواهی ---------- */
 function downloadTemplate(){
   const X = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -733,43 +779,8 @@ ${dv}
 <sheets><sheet name="گواهی ها" sheetId="1" r:id="rId1"/><sheet name="انواع" sheetId="2" state="hidden" r:id="rId2"/></sheets>
 ${types.length ? `<definedNames><definedName name="TypeList">'انواع'!$A$1:$A$${types.length}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">'گواهی ها'!$3:$3</definedName></definedNames>` : ''}
 </workbook>`;
-  const F = (name, sz, color, b) => `<font>${b?'<b/>':''}<sz val="${sz}"/><color rgb="FF${color}"/><name val="${name}"/><family val="2"/><charset val="178"/></font>`;
-  const fill = c => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
-  const bd = (c, bottom) => `<border><left style="thin"><color rgb="FF${c}"/></left><right style="thin"><color rgb="FF${c}"/></right><top style="thin"><color rgb="FF${c}"/></top><bottom style="${bottom ? 'medium' : 'thin'}"><color rgb="FF${bottom || c}"/></bottom><diagonal/></border>`;
-  const al = (h, wrap) => `<alignment horizontal="${h}" vertical="center" readingOrder="2"${wrap ? ' wrapText="1"' : ''}${h === 'right' ? ' indent="1"' : ''}/>`;
-  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<fonts count="5">${F('B Nazanin',12,'1F2A3D')}${F('B Titr',15,'FFFFFF',1)}${F('B Nazanin',11,'7A5410',1)}${F('B Titr',12,'FFFFFF',1)}${F('B Nazanin',13,'1F2A3D')}</fonts>
-<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill('0F2F66')}${fill('FDF6E7')}${fill('1D4F9C')}${fill('F3F7FD')}</fills>
-<borders count="4"><border><left/><right/><top/><bottom/><diagonal/></border>${bd('D5E1F2')}${bd('2A5DAE','C9972F')}${bd('F0DCAE')}</borders>
-<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="8">
-<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1">${al('center')}</xf>
-<xf numFmtId="0" fontId="2" fillId="3" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center',1)}</xf>
-<xf numFmtId="0" fontId="3" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center',1)}</xf>
-<xf numFmtId="49" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${al('center')}</xf>
-<xf numFmtId="49" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('center')}</xf>
-<xf numFmtId="49" fontId="4" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1">${al('right')}</xf>
-<xf numFmtId="49" fontId="4" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1">${al('right')}</xf>
-</cellXfs>
-<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
-</styleSheet>`;
-  const files = {
-    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
-    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-    'xl/workbook.xml': workbook,
-    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-    'xl/styles.xml': styles,
-    'xl/worksheets/sheet1.xml': sheet1,
-    'xl/worksheets/sheet2.xml': sheet2
-  };
-  const blob = new Blob([zipStore(files)], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'فرم-ثبت-گروهی-گواهی.xlsx';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  const styles = xlsxStyles();
+  xlsxDownload(xlsxFiles(workbook, styles, sheet1, sheet2), 'فرم-ثبت-گروهی-گواهی.xlsx');
 }
 /* سازنده‌ی ساده‌ی فایل zip (بدون فشرده‌سازی) برای ساخت xlsx */
 function zipStore(files){
@@ -881,16 +892,45 @@ async function loadLog(){
   });
 }
 
-/* ---------- CSV ---------- */
-$('csvBtn').onclick = () => {
-  const head = ['نام','کد ملی','شماره پرسنلی','عنوان دوره','تاریخ','ساعت','شماره نامه','نوع گواهی','شناسه'];
-  const q = v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
-  const txt = v => { v = toEn(v).trim(); return v ? '="' + v + '"' : ''; };   /* اکسل صفرِ اول را حذف نکند */
-  const csv = '\uFEFF' + [head.map(q).join(',')].concat(filtered().map(r => [q(r.name), q(txt(r.nationalCode)), q(txt(r.personnel)), q(r.course), q(txt(r.date)), q(toEn(r.hour)), q(txt(r.letter)), q(r.type), q(r.id)].join(','))).join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' })); a.download = 'certificates.csv'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
+/* ---------- خروجی اکسل (با همان ظاهر فایل نمونه) ---------- */
+$('csvBtn').onclick = () => run(async () => exportXlsx());
+function exportXlsx(){
+  const X = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const COLS = [['ردیف',7,'c'],['نام و نام خانوادگی',26,'r'],['کد ملی',15,'c'],['شماره پرسنلی',15,'c'],['عنوان دوره / فعالیت',42,'r'],['تاریخ',13,'c'],['ساعت',9,'c'],['شماره نامه',15,'c'],['نوع گواهی',20,'c'],['شناسه',14,'c']];
+  const L = 'ABCDEFGHIJ', FIRST = 4, list = filtered(), n = list.length, last = Math.max(FIRST, FIRST + n - 1);
+  const t = v => toEn(v).trim();
+  const cell = (ref, s, v) => (v === undefined || v === '') ? `<c r="${ref}" s="${s}"/>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`;
+  let today = ''; try { today = new Date().toLocaleDateString('fa-IR-u-ca-persian', { year:'numeric', month:'long', day:'numeric' }); } catch(e){}
+  let rows = `<row r="1" ht="40" customHeight="1">${L.split('').map((c,i) => cell(c+'1',1, i ? undefined : 'فهرست گواهی‌ها — اداره آموزش و پرورش استثنایی استان یزد')).join('')}</row>`;
+  rows += `<row r="2" ht="30" customHeight="1">${L.split('').map((c,i) => cell(c+'2',2, i ? undefined : 'تاریخ تهیه‌ی گزارش: ' + today + ' • تعداد گواهی‌ها: ' + fa(n))).join('')}</row>`;
+  rows += `<row r="3" ht="32" customHeight="1">${COLS.map((c,i) => cell(L[i]+'3',3,c[0])).join('')}</row>`;
+  if (!n) { rows += `<row r="${FIRST}" ht="24" customHeight="1">${COLS.map((c,i) => cell(L[i]+FIRST, 4)).join('')}</row>`; }
+  list.forEach((r, k) => {
+    const rn = FIRST + k, band = k % 2;
+    const vals = [String(k + 1), r.name, t(r.nationalCode), t(r.personnel), r.course, t(r.date), t(r.hour), t(r.letter), r.type, r.id];
+    rows += `<row r="${rn}" ht="24" customHeight="1">${COLS.map((c,i) => cell(L[i]+rn, (c[2]==='r' ? 6 : 4) + band, vals[i])).join('')}</row>`;
+  });
+  const sheet1 = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheetPr><tabColor rgb="FF0F2F66"/><pageSetUpPr fitToPage="1"/></sheetPr>
+<dimension ref="A1:J${last}"/>
+<sheetViews><sheetView rightToLeft="1" tabSelected="1" workbookViewId="0" zoomScale="110" zoomScaleNormal="110"><pane ySplit="3" topLeftCell="A${FIRST}" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A${FIRST}" sqref="A${FIRST}"/></sheetView></sheetViews>
+<sheetFormatPr defaultRowHeight="24"/>
+<cols>${COLS.map((c,i) => `<col min="${i+1}" max="${i+1}" width="${c[1]}" style="${c[2]==='r'?6:4}" customWidth="1"/>`).join('')}</cols>
+<sheetData>${rows}</sheetData>
+<autoFilter ref="A3:J${last}"/>
+<mergeCells count="2"><mergeCell ref="A1:J1"/><mergeCell ref="A2:J2"/></mergeCells>
+<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>
+<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+  const workbook = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<bookViews><workbookView activeTab="0"/></bookViews>
+<sheets><sheet name="گواهی ها" sheetId="1" r:id="rId1"/></sheets>
+<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'گواهی ها'!$A$3:$J$${last}</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">'گواهی ها'!$3:$3</definedName></definedNames>
+</workbook>`;
+  xlsxDownload(xlsxFiles(workbook, xlsxStyles(), sheet1, null), 'certificates.xlsx');
+}
 
 /* ---------- شروع ---------- */
 if (token) { showApp(); loadAll(); } else showLogin('');
